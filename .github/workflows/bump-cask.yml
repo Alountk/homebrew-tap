@@ -1,0 +1,35 @@
+# Tap repo workflow: bump each cask to its app's latest GitHub release.
+# Add one line per cask to the matrix. Runs daily and on demand.
+name: bump-cask
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: bump-cask
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - cask: Casks/opencrown.rb
+            repo: Alountk/OpenCrown-MAC
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git pull --rebase
+          sh scripts/bump-cask.sh "${{ matrix.cask }}" "${{ matrix.repo }}"
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          v=$(sed -n 's/^  version "\(.*\)"$/\1/p' "${{ matrix.cask }}")
+          git commit -am "chore($(basename "${{ matrix.cask }}" .rb)): bump to $v"
+          git push
