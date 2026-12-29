@@ -1,6 +1,6 @@
 cask "opencrown" do
-  version "1.4-mac.6"
-  sha256 "e5971fe3256632217ac6b82a05e3df8b4d961d872c74362b03e7e7634f2b5af3"
+  version "1.4.1-mac.1"
+  sha256 "9a44b22239850453b8440672ab554a16c961046c44c006a65c1bb37fcd00f469"
 
   url "https://github.com/Alountk/OpenCrown-MAC/releases/download/v#{version}/OpenCrown-#{version}-macos-arm64.zip"
   name "OpenCrown"
